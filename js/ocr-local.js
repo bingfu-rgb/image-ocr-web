@@ -49,6 +49,21 @@
     return workerPromise;
   }
 
+  const WORD_FIXES = [
+    ["者势", "趋势"],
+    ["者勢", "趨勢"],
+    ["釉红", "翻红"],
+    ["釉紅", "翻紅"]
+  ];
+
+  function correctText(text) {
+    let out = String(text || "");
+    WORD_FIXES.forEach(function (pair) {
+      out = out.split(pair[0]).join(pair[1]);
+    });
+    return out;
+  }
+
   function tidyText(text) {
     return String(text || "")
       .replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g, "$1")
@@ -113,7 +128,7 @@
     if (onProgress) {
       onProgress({ status: "done", progress: 1 });
     }
-    return { text: bodyText, tables: tables, mode: "local" };
+    return { text: correctText(bodyText), tables: tables.map(correctText), mode: "local" };
   }
 
   async function dispose() {
