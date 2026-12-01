@@ -2,7 +2,7 @@
   const MAX_SIDE = 2200;
   const QUALITY = 0.88;
   const THUMB_SIDE = 160;
-  const ENHANCE_MIN_SIDE = 1600;
+  const ENHANCE_MIN_SIDE = 2000;
 
   function loadBitmap(file) {
     if (typeof createImageBitmap === "function") {
@@ -109,7 +109,7 @@
   async function enhanceForOcr(dataUrl) {
     const img = await loadImage(dataUrl);
     const maxSide = Math.max(img.width, img.height);
-    const scale = maxSide < ENHANCE_MIN_SIDE ? Math.min(2, ENHANCE_MIN_SIDE / maxSide) : 1;
+    const scale = maxSide < ENHANCE_MIN_SIDE ? Math.min(3, ENHANCE_MIN_SIDE / maxSide) : 1;
     const w = Math.max(1, Math.round(img.width * scale));
     const h = Math.max(1, Math.round(img.height * scale));
 
@@ -127,6 +127,41 @@
     const gray = new Uint8Array(w * h);
     for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
       gray[p] = (data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114) | 0;
+    }
+
+    const hist = new Array(256).fill(0);
+    for (let p = 0; p < gray.length; p += 1) {
+      hist[gray[p]] += 1;
+    }
+    const totalPixels = gray.length;
+    let low = 0;
+    let high = 255;
+    let acc = 0;
+    const lowCut = totalPixels * 0.02;
+    for (let v = 0; v < 256; v += 1) {
+      acc += hist[v];
+      if (acc >= lowCut) {
+        low = v;
+        break;
+      }
+    }
+    acc = 0;
+    const highCut = totalPixels * 0.02;
+    for (let v = 255; v >= 0; v -= 1) {
+      acc += hist[v];
+      if (acc >= highCut) {
+        high = v;
+        break;
+      }
+    }
+    if (high - low < 16) {
+      low = 0;
+      high = 255;
+    }
+    const range = high - low || 1;
+    for (let p = 0; p < gray.length; p += 1) {
+      const stretched = Math.round(((gray[p] - low) * 255) / range);
+      gray[p] = stretched < 0 ? 0 : stretched > 255 ? 255 : stretched;
     }
 
     const threshold = otsuThreshold(gray);
