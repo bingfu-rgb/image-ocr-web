@@ -115,6 +115,27 @@
     });
   }
 
+  function tidyCell(text) {
+    return String(text == null ? "" : text)
+      .replace(/([\u3400-\u9fff])[ \t]+(?=[\u3400-\u9fff])/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function isIndexColumn(rows, colIndex) {
+    if (!rows.length) return false;
+    const re = /^[0-9０-９]{1,2}\s*[.、,，)）\]】:：]?$/;
+    let hits = 0;
+    let total = 0;
+    rows.forEach(function (row) {
+      const value = (row[colIndex] || "").replace(/\s/g, "");
+      if (!value) return;
+      total += 1;
+      if (re.test(value)) hits += 1;
+    });
+    return total >= 2 && hits >= Math.max(2, Math.ceil(total * 0.6));
+  }
+
   function fromTesseract(data) {
     const words = normalizeWords(data);
     if (words.length < 4) return null;
@@ -153,12 +174,23 @@
 
     const keep = [];
     for (let c = 0; c < centers.length; c += 1) {
-      if (filled.some(function (row) { return row[c]; })) keep.push(c);
+      const count = filled.filter(function (row) {
+        return row[c];
+      }).length;
+      if (count >= 2) keep.push(c);
     }
     if (keep.length < 2) return null;
-    return filled.map(function (row) {
-      return keep.map(function (c) { return row[c]; });
+
+    const result = filled.map(function (row) {
+      return keep.map(function (c) {
+        return tidyCell(row[c]);
+      });
     });
+
+    if (result.length >= 2 && result[0].length === 2 && isIndexColumn(result, 0)) {
+      return null;
+    }
+    return result;
   }
 
   function escapeCell(text) {
