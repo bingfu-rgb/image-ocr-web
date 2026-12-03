@@ -69,6 +69,24 @@
     </section>
   </main>
 
+  <footer class="footer">
+    <span id="footerVersion" class="footer-version"></span>
+    <button id="changelogBtn" class="footer-link" type="button">更新说明</button>
+  </footer>
+
+  <dialog id="changelogDialog" class="dialog">
+    <div class="dialog-form">
+      <header class="dialog-head">
+        <h2>更新说明</h2>
+        <button class="icon-btn" type="button" data-close aria-label="关闭">✕</button>
+      </header>
+      <div id="changelogBody" class="dialog-body changelog-body"></div>
+      <footer class="dialog-foot">
+        <button class="primary" type="button" data-close>关闭</button>
+      </footer>
+    </div>
+  </dialog>
+
   <dialog id="settingsDialog" class="dialog">
     <form id="settingsForm" class="dialog-form">
       <header class="dialog-head">
