@@ -19,7 +19,8 @@
 ```
 index.html          页面结构
 styles.css          样式（含深色模式）
-js/config.js        设置读写（localStorage）
+CHANGELOG.md        版本更新说明（版本号规则 + 各版本记录）
+js/config.js        设置读写（localStorage）、版本号与更新说明数据
 js/i18n.js          OCR 语言列表
 js/image.js         图片读取、压缩、缩略图、摄像头取帧
 js/table.js         词框聚类还原表格、Markdown/CSV 转换
