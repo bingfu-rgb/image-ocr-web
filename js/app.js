@@ -72,12 +72,17 @@
       "previewDialog",
       "previewImage",
       "previewClose",
-      "toast"
+      "toast",
+      "footerVersion",
+      "changelogBtn",
+      "changelogDialog",
+      "changelogBody"
     ].forEach(function (id) {
       els[id] = $(id);
     });
 
     fillLanguages();
+    els.footerVersion.textContent = "V" + Config.VERSION;
     bindEvents();
     renderCloudBadge();
     renderQueue();
@@ -154,6 +159,7 @@
     els.toggleKeyBtn.addEventListener("click", toggleKeyVisibility);
 
     els.historyBtn.addEventListener("click", openHistory);
+    els.changelogBtn.addEventListener("click", openChangelog);
     els.historyBody.addEventListener("click", onHistoryClick);
     els.clearHistoryBtn.addEventListener("click", function () {
       History.clear();
@@ -790,6 +796,37 @@
       state.cameraStream = null;
     }
     els.cameraVideo.srcObject = null;
+  }
+
+  function openChangelog() {
+    const body = els.changelogBody;
+    body.innerHTML = "";
+    Config.CHANGES.forEach(function (entry) {
+      const item = document.createElement("div");
+      item.className = "changelog-item";
+
+      const head = document.createElement("div");
+      head.className = "changelog-head";
+      const ver = document.createElement("span");
+      ver.className = "changelog-ver";
+      ver.textContent = "V" + entry.version;
+      const date = document.createElement("span");
+      date.className = "changelog-date";
+      date.textContent = entry.date || "";
+      head.append(ver, date);
+
+      const notes = document.createElement("ul");
+      notes.className = "changelog-notes";
+      (entry.notes || []).forEach(function (note) {
+        const li = document.createElement("li");
+        li.textContent = note;
+        notes.appendChild(li);
+      });
+
+      item.append(head, notes);
+      body.appendChild(item);
+    });
+    if (!els.changelogDialog.open) els.changelogDialog.showModal();
   }
 
   function openHistory() {
